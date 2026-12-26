@@ -27,14 +27,15 @@
   #modeBar {
     position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
     background: #0b1120; border-bottom: 1px solid #334155;
-    padding: 8px 12px; display: flex; gap: 8px; align-items: center; justify-content: space-between;
+    padding: 8px 10px; display: flex; gap: 6px; align-items: center; justify-content: space-between;
   }
+  #modeBar .mode-btns { display: flex; gap: 6px; }
   #modeBar button {
-    padding: 8px 14px; border: none; border-radius: 6px; font-weight: 700;
-    cursor: pointer; font-size: 13px; color: #fff; background: #334155;
+    padding: 7px 11px; border: none; border-radius: 6px; font-weight: 700;
+    cursor: pointer; font-size: 12px; color: #fff; background: #334155; white-space: nowrap;
   }
   #modeBar button.active { background: var(--red); }
-  #modeBar .brand { font-weight: 800; font-size: 14px; color: var(--gold); }
+  #modeBar .brand { font-weight: 800; font-size: 13px; color: var(--gold); display: flex; align-items: center; white-space: nowrap; }
 
   /* ================= OVERLAY MODE (PRISM Live Studio) ================= */
   #overlayView {
@@ -112,7 +113,7 @@
   /* ================= CONTROLLER MODE (Mobile Scorer) ================= */
   #controlView {
     display: none; min-height: 100vh; background: #0f172a;
-    padding: 62px 12px 30px; max-width: 540px; margin: 0 auto;
+    padding: 58px 12px 30px; max-width: 540px; margin: 0 auto;
   }
   #controlView.active { display: block; }
 
@@ -168,8 +169,9 @@
     padding: 16px; width: 100%; max-width: 400px;
   }
   .modal h3 { margin-top: 0; color: var(--gold); }
-  .status-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ef4444; margin-right: 5px; }
+  .status-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #ef4444; margin-right: 6px; flex-shrink: 0; }
   .status-dot.ok { background: #10b981; }
+  .conn-note { font-size: 11px; color: #94a3b8; margin-top: 6px; text-align: center; }
 </style>
 </head>
 <body>
@@ -177,7 +179,7 @@
 <!-- Mode Bar -->
 <div id="modeBar">
   <div class="brand"><span id="connDot" class="status-dot"></span>GPL CricCast Pro</div>
-  <div>
+  <div class="mode-btns">
     <button id="btnCtrlMode" class="active" onclick="switchMode('control')">Scorer (फ़ोन)</button>
     <button id="btnOvMode" onclick="switchMode('overlay')">Overlay (PRISM)</button>
   </div>
@@ -248,7 +250,8 @@
     </div>
     <label>ओपनिंग बॉलर</label>
     <input id="inBowler" placeholder="बॉलर का नाम लिखें">
-    <button class="btn btn-green" onclick="startFreshMatch()">मैच शुरू करें (Start Match)</button>
+    <button type="button" class="btn btn-green" onclick="startFreshMatch()">मैच शुरू करें (Start Match)</button>
+    <div id="connNote" class="conn-note">Firebase स्थिति: जांच हो रही है...</div>
   </div>
 
   <!-- Step 2: Live Scoring Pad -->
@@ -276,29 +279,29 @@
 
     <!-- Main Runs -->
     <div class="run-grid">
-      <button class="run-btn" onclick="scoreRun(0)">0</button>
-      <button class="run-btn" onclick="scoreRun(1)">1</button>
-      <button class="run-btn" onclick="scoreRun(2)">2</button>
-      <button class="run-btn" onclick="scoreRun(3)">3</button>
-      <button class="run-btn r4" onclick="scoreRun(4)">4</button>
-      <button class="run-btn r6" onclick="scoreRun(6)">6</button>
-      <button class="run-btn rW" onclick="openWicketModal()">OUT</button>
-      <button class="run-btn" style="background:#475569; font-size:14px;" onclick="swapStrike()">⇄ Strike</button>
+      <button type="button" class="run-btn" onclick="scoreRun(0)">0</button>
+      <button type="button" class="run-btn" onclick="scoreRun(1)">1</button>
+      <button type="button" class="run-btn" onclick="scoreRun(2)">2</button>
+      <button type="button" class="run-btn" onclick="scoreRun(3)">3</button>
+      <button type="button" class="run-btn r4" onclick="scoreRun(4)">4</button>
+      <button type="button" class="run-btn r6" onclick="scoreRun(6)">6</button>
+      <button type="button" class="run-btn rW" onclick="openWicketModal()">OUT</button>
+      <button type="button" class="run-btn" style="background:#475569; font-size:14px;" onclick="swapStrike()">⇄ Strike</button>
     </div>
 
     <!-- Extras -->
     <div class="run-grid" style="margin-top:8px;">
-      <button class="run-btn rEX" onclick="scoreExtra('WD')">WD</button>
-      <button class="run-btn rEX" onclick="scoreExtra('NB')">NB</button>
-      <button class="run-btn rEX" onclick="scoreExtra('LB')">LB</button>
-      <button class="run-btn rEX" onclick="scoreExtra('B')">B</button>
+      <button type="button" class="run-btn rEX" onclick="scoreExtra('WD')">WD</button>
+      <button type="button" class="run-btn rEX" onclick="scoreExtra('NB')">NB</button>
+      <button type="button" class="run-btn rEX" onclick="scoreExtra('LB')">LB</button>
+      <button type="button" class="run-btn rEX" onclick="scoreExtra('B')">B</button>
     </div>
 
     <div class="row-2" style="margin-top:10px;">
-      <button class="btn btn-gray" onclick="undoLast()">↩ Undo (पिछली बॉल)</button>
-      <button class="btn btn-gold" onclick="openBowlerModal()">नया बॉलर बदलें</button>
+      <button type="button" class="btn btn-gray" onclick="undoLast()">↩ Undo (पिछली बॉल)</button>
+      <button type="button" class="btn btn-gold" onclick="openBowlerModal()">नया बॉलर बदलें</button>
     </div>
-    <button class="btn btn-red" style="margin-top:8px;" onclick="resetAll()">⚠ नया मैच / रीसेट</button>
+    <button type="button" class="btn btn-red" style="margin-top:8px;" onclick="resetAll()">⚠ नया मैच / रीसेट</button>
   </div>
 
 </div>
@@ -318,8 +321,8 @@
     <label>नया बैट्समैन कौन आया?</label>
     <input id="wkNewBat" placeholder="नए बैट्समैन का नाम">
     <div class="row-2">
-      <button class="btn btn-gray" onclick="closeModal('wicketModal')">कैंसिल</button>
-      <button class="btn btn-red" onclick="confirmWicket()">OUT कन्फ़र्म करें</button>
+      <button type="button" class="btn btn-gray" onclick="closeModal('wicketModal')">कैंसिल</button>
+      <button type="button" class="btn btn-red" onclick="confirmWicket()">OUT कन्फ़र्म करें</button>
     </div>
   </div>
 </div>
@@ -330,7 +333,7 @@
     <h3>ओवर पूरा! नया बॉलर चुनें</h3>
     <label>अगले ओवर का बॉलर</label>
     <input id="newBowlerName" placeholder="बॉलर का नाम लिखें">
-    <button class="btn btn-green" onclick="confirmNewBowler()">बॉलर सेट करें</button>
+    <button type="button" class="btn btn-green" onclick="confirmNewBowler()">बॉलर सेट करें</button>
   </div>
 </div>
 
@@ -345,7 +348,7 @@
     <input id="innNon" placeholder="नाम">
     <label>नया ओपनिंग बॉलर</label>
     <input id="innBowl" placeholder="नाम">
-    <button class="btn btn-green" onclick="startSecondInnings()">दूसरी पारी शुरू करें</button>
+    <button type="button" class="btn btn-green" onclick="startSecondInnings()">दूसरी पारी शुरू करें</button>
   </div>
 </div>
 
@@ -358,19 +361,52 @@
 const firebaseConfig = {
   databaseURL: "https://gpl-criccast-default-rtdb.asia-southeast1.firebasedatabase.app/"
 };
-firebase.initializeApp(firebaseConfig);
-const db = firebase.database();
-const matchRef = db.ref("gpl_live_match");
 
+let db = null;
+let matchRef = null;
+let firebaseReady = false;
 let state = null;
 let historyStack = [];
 
-// Connection indicator
-db.ref(".info/connected").on("value", snap => {
-  const dot = document.getElementById("connDot");
-  if (snap.val() === true) dot.classList.add("ok");
-  else dot.classList.remove("ok");
-});
+try {
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.database();
+  matchRef = db.ref("gpl_live_match");
+  firebaseReady = true;
+
+  // Connection indicator
+  db.ref(".info/connected").on("value", snap => {
+    const dot = document.getElementById("connDot");
+    const note = document.getElementById("connNote");
+    if (snap.val() === true) {
+      dot.classList.add("ok");
+      if (note) note.innerText = "Firebase स्थिति: जुड़ा हुआ है (Online)";
+    } else {
+      dot.classList.remove("ok");
+      if (note) note.innerText = "Firebase स्थिति: कनेक्ट नहीं (लोकल मोड चालू है)";
+    }
+  });
+
+  // Listen to live Firebase updates
+  matchRef.on("value", snap => {
+    const data = snap.val();
+    if (!data) {
+      if (!state) {
+        document.getElementById("setupCard").style.display = "block";
+        document.getElementById("liveCard").style.display = "none";
+      }
+      return;
+    }
+    state = data;
+    try { localStorage.setItem("gpl_criccast_state", JSON.stringify(state)); } catch(e){}
+    renderOverlay(state);
+    renderController(state);
+  });
+} catch (err) {
+  console.error("Firebase Init Error:", err);
+  const note = document.getElementById("connNote");
+  if (note) note.innerText = "Firebase लोड नहीं हुआ (लोकल मोड चालू है)";
+}
 
 // Check URL param (?mode=overlay) for PRISM Live Studio
 const params = new URLSearchParams(window.location.search);
@@ -379,6 +415,16 @@ if (params.get("mode") === "overlay") {
   document.getElementById("modeBar").style.display = "none";
 }
 
+// Load saved local state on startup if available
+try {
+  const saved = localStorage.getItem("gpl_criccast_state");
+  if (saved && !state) {
+    state = JSON.parse(saved);
+    renderOverlay(state);
+    renderController(state);
+  }
+} catch(e){}
+
 function switchMode(mode) {
   document.getElementById("controlView").classList.toggle("active", mode === "control");
   document.getElementById("overlayView").classList.toggle("active", mode === "overlay");
@@ -386,27 +432,27 @@ function switchMode(mode) {
   document.getElementById("btnOvMode").classList.toggle("active", mode === "overlay");
 }
 
-// Listen to live Firebase updates
-matchRef.on("value", snap => {
-  const data = snap.val();
-  if (!data) {
-    state = null;
-    document.getElementById("setupCard").style.display = "block";
-    document.getElementById("liveCard").style.display = "none";
-    return;
-  }
-  state = data;
+function saveState() {
+  if (!state) return;
+  // 1. Update UI immediately so touch never freezes
   renderOverlay(state);
   renderController(state);
-});
-
-function saveState() {
-  matchRef.set(state);
+  // 2. Save locally as backup
+  try { localStorage.setItem("gpl_criccast_state", JSON.stringify(state)); } catch(e){}
+  // 3. Sync to Firebase
+  if (firebaseReady && matchRef) {
+    matchRef.set(state).catch(err => {
+      console.error("Firebase Save Error:", err);
+    });
+  }
 }
+
 function pushHistory() {
+  if (!state) return;
   historyStack.push(JSON.parse(JSON.stringify(state)));
   if (historyStack.length > 20) historyStack.shift();
 }
+
 function undoLast() {
   if (historyStack.length === 0) return alert("Undo के लिए कोई पिछली बॉल नहीं है।");
   state = historyStack.pop();
@@ -445,89 +491,4 @@ function startFreshMatch() {
   saveState();
 }
 
-function formatOvers(b) {
-  return Math.floor(b / 6) + "." + (b % 6);
-}
-
-function triggerBanner(text, color) {
-  state.banner = { text, color, id: Date.now() };
-}
-
-function scoreRun(r) {
-  if (!state) return;
-  pushHistory();
-  state.runs += r;
-  state.striker.runs += r;
-  state.striker.balls += 1;
-  state.bowler.runs += r;
-  state.bowler.balls += 1;
-  state.balls += 1;
-  state.freeHit = false;
-  state.overBalls = state.overBalls || [];
-  state.overBalls.push(r.toString());
-
-  if (r === 4) triggerBanner("FOUR! 4", "#2563eb");
-  else if (r === 6) triggerBanner("SIX! 6", "#10b981");
-
-  if (r % 2 === 1) swapStrikeData();
-  checkOverAndInnings();
-  saveState();
-}
-
-function scoreExtra(type) {
-  if (!state) return;
-  pushHistory();
-  state.overBalls = state.overBalls || [];
-  if (type === "WD") {
-    state.runs += 1; state.bowler.runs += 1;
-    state.overBalls.push("WD");
-  } else if (type === "NB") {
-    state.runs += 1; state.bowler.runs += 1;
-    state.freeHit = true;
-    state.overBalls.push("NB");
-    triggerBanner("NO BALL • FREE HIT", "#d97706");
-  } else if (type === "LB" || type === "B") {
-    state.runs += 1; state.striker.balls += 1;
-    state.bowler.balls += 1; state.balls += 1;
-    state.freeHit = false;
-    state.overBalls.push(type);
-    swapStrikeData();
-    checkOverAndInnings();
-  }
-  saveState();
-}
-
-function openWicketModal() {
-  if (!state) return;
-  if (state.freeHit) {
-    alert("Free Hit है! सिर्फ़ Run Out ही माना जाएगा।");
-  }
-  document.getElementById("wkNewBat").value = "";
-  document.getElementById("wicketModal").classList.add("show");
-}
-
-function confirmWicket() {
-  const newBat = document.getElementById("wkNewBat").value.trim() || "New Batsman";
-  const type = document.getElementById("wkType").value;
-  closeModal("wicketModal");
-  pushHistory();
-  state.wickets += 1;
-  state.balls += 1;
-  state.bowler.balls += 1;
-  if (type !== "Run Out") state.bowler.wickets += 1;
-  state.overBalls = state.overBalls || [];
-  state.overBalls.push("W");
-  state.freeHit = false;
-  state.striker = { name: newBat, runs: 0, balls: 0 };
-  triggerBanner("WICKET! " + type.toUpperCase(), "#dc2626");
-  checkOverAndInnings();
-  saveState();
-}
-
-function swapStrikeData() {
-  const temp = state.striker;
-  state.striker = state.nonStriker;
-  state.nonStriker = temp;
-}
-function swapStrike() {
-  if (!stat
+function formatOvers(b
