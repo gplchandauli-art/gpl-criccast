@@ -3,492 +3,420 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>GPL CricCast Pro — Live Broadcast & Scorer</title>
+<title>GPL CricCast Pro</title>
 <style>
-  :root {
-    --red: #c8102e;
-    --dark: #0f172a;
-    --card: #1e293b;
-    --gold: #f59e0b;
-    --green: #10b981;
-    --blue: #2563eb;
-    --text: #f8fafc;
-  }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%;
-    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-    background: transparent;
-    color: var(--text);
-    overflow-x: hidden;
+    font-family: system-ui, -apple-system, sans-serif;
+    background: transparent; color: #f8fafc;
   }
-
-  /* Mode Switcher Bar (Top) - Hidden in Overlay Mode */
   #modeBar {
     position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
     background: #0b1120; border-bottom: 1px solid #334155;
-    padding: 8px 10px; display: flex; gap: 6px; align-items: center; justify-content: space-between;
+    padding: 8px 10px; display: flex; align-items: center; justify-content: space-between;
   }
-  #modeBar .mode-btns { display: flex; gap: 6px; }
+  #modeBar .brand { font-weight: 800; font-size: 13px; color: #f59e0b; display: flex; align-items: center; gap: 6px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #ef4444; display: inline-block; }
+  .dot.ok { background: #10b981; }
   #modeBar button {
-    padding: 7px 11px; border: none; border-radius: 6px; font-weight: 700;
-    cursor: pointer; font-size: 12px; color: #fff; background: #334155; white-space: nowrap;
+    padding: 6px 10px; border: none; border-radius: 6px; font-weight: 700;
+    font-size: 12px; color: #fff; background: #334155; margin-left: 4px; cursor: pointer;
   }
-  #modeBar button.active { background: var(--red); }
-  #modeBar .brand { font-weight: 800; font-size: 13px; color: var(--gold); display: flex; align-items: center; white-space: nowrap; }
+  #modeBar button.active { background: #c8102e; }
 
-  /* ================= OVERLAY MODE (PRISM Live Studio) ================= */
-  #overlayView {
-    display: none; width: 100vw; height: 100vh; position: relative;
-    background: transparent !important; overflow: hidden;
-  }
-  #overlayView.active { display: block; }
-
-  .score-bug {
-    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
-    width: 94%; max-width: 980px;
-    display: flex; align-items: stretch; border-radius: 10px; overflow: hidden;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.65);
-    border: 2px solid rgba(255,255,255,0.18);
-  }
-  .ov-team {
-    background: var(--red); color: #fff; padding: 8px 16px;
-    display: flex; flex-direction: column; justify-content: center; min-width: 170px;
-  }
-  .ov-team-name { font-size: 18px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px; line-height: 1.1; }
-  .ov-match-info { font-size: 11px; opacity: 0.9; font-weight: 600; margin-top: 2px; }
-
-  .ov-score-box {
-    background: #0f172a; color: #fff; padding: 8px 16px;
-    display: flex; flex-direction: column; justify-content: center; align-items: center; min-width: 130px;
-    border-right: 1px solid #334155;
-  }
-  .ov-runs { font-size: 28px; font-weight: 900; line-height: 1; color: #fde047; }
-  .ov-overs { font-size: 12px; font-weight: 700; color: #cbd5e1; margin-top: 2px; }
-
-  .ov-players {
-    background: rgba(15, 23, 42, 0.92); flex: 1; padding: 6px 14px;
-    display: flex; flex-direction: column; justify-content: center; gap: 3px;
-    border-right: 1px solid #334155;
-  }
-  .ov-p-row { display: flex; justify-content: space-between; font-size: 14px; font-weight: 700; }
-  .ov-p-row.striker { color: #fde047; }
-  .ov-p-stat { font-weight: 800; color: #e2e8f0; }
-
-  .ov-bowler {
-    background: #1e293b; padding: 6px 14px; min-width: 185px;
-    display: flex; flex-direction: column; justify-content: center;
-  }
-  .ov-b-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; color: #93c5fd; }
-  .ov-balls { display: flex; gap: 4px; margin-top: 5px; flex-wrap: wrap; }
-  .ball-dot {
-    min-width: 22px; height: 22px; padding: 0 4px; border-radius: 50%;
-    font-size: 11px; font-weight: 900; display: flex; align-items: center; justify-content: center;
-    background: #334155; color: #fff;
-  }
-  .ball-dot.b4 { background: #2563eb; }
-  .ball-dot.b6 { background: #10b981; }
-  .ball-dot.bW { background: #dc2626; }
-  .ball-dot.bEX { background: #d97706; }
-
-  /* Free Hit / Target Badge */
-  .ov-badge {
-    position: fixed; bottom: 102px; left: 50%; transform: translateX(-50%);
-    background: var(--gold); color: #000; font-weight: 900; font-size: 13px;
-    padding: 4px 16px; border-radius: 20px; letter-spacing: 0.8px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.5); display: none;
-  }
-  .ov-badge.show { display: block; }
-
-  /* Flash Banner (4, 6, WICKET, FREE HIT) */
-  #flashBanner {
-    position: fixed; top: 38%; left: 50%; transform: translate(-50%, -50%) scale(0.8);
-    padding: 16px 42px; border-radius: 14px; font-size: 46px; font-weight: 900;
-    color: #fff; text-transform: uppercase; letter-spacing: 2px;
-    box-shadow: 0 12px 40px rgba(0,0,0,0.7); opacity: 0; pointer-events: none;
-    transition: all 0.25s ease; z-index: 9000;
-  }
-  #flashBanner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-
-  /* ================= CONTROLLER MODE (Mobile Scorer) ================= */
-  #controlView {
-    display: none; min-height: 100vh; background: #0f172a;
-    padding: 58px 12px 30px; max-width: 540px; margin: 0 auto;
-  }
+  #controlView { display: none; min-height: 100vh; background: #0f172a; padding: 56px 12px 30px; max-width: 520px; margin: 0 auto; }
   #controlView.active { display: block; }
-
-  .card {
-    background: var(--card); border: 1px solid #334155; border-radius: 12px;
-    padding: 14px; margin-bottom: 12px;
-  }
-  .card h3 { margin: 0 0 10px; font-size: 15px; color: var(--gold); display: flex; justify-content: space-between; align-items: center; }
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  h3 { margin: 0 0 10px; font-size: 15px; color: #f59e0b; }
   label { display: block; font-size: 12px; color: #94a3b8; margin: 8px 0 4px; font-weight: 600; }
-  input, select {
-    width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569;
-    background: #0f172a; color: #fff; font-size: 15px;
-  }
-  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .btn {
-    width: 100%; padding: 12px; border: none; border-radius: 8px;
-    font-size: 15px; font-weight: 800; color: #fff; cursor: pointer;
-    background: var(--blue); margin-top: 8px; touch-action: manipulation;
-  }
-  .btn:active { transform: scale(0.97); }
-  .btn-red { background: var(--red); }
-  .btn-green { background: var(--green); color: #052e16; }
-  .btn-gold { background: var(--gold); color: #000; }
+  input, select { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 15px; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn { width: 100%; padding: 13px; border: none; border-radius: 8px; font-size: 15px; font-weight: 800; color: #fff; background: #2563eb; margin-top: 10px; cursor: pointer; }
+  .btn-green { background: #10b981; color: #052e16; }
+  .btn-red { background: #c8102e; }
+  .btn-gold { background: #f59e0b; color: #000; }
   .btn-gray { background: #334155; }
 
-  /* Live Scoring Pad */
+  .summary-mini { background: #0b1120; padding: 10px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; border-left: 4px solid #c8102e; }
+  .big { font-size: 24px; font-weight: 900; color: #fde047; }
   .run-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
-  .run-btn {
-    padding: 16px 0; font-size: 20px; font-weight: 900; border: none; border-radius: 10px;
-    background: #334155; color: #fff; cursor: pointer; touch-action: manipulation;
-  }
-  .run-btn:active { transform: scale(0.95); }
-  .run-btn.r4 { background: #2563eb; }
-  .run-btn.r6 { background: #10b981; color: #052e16; }
-  .run-btn.rW { background: #dc2626; }
-  .run-btn.rEX { background: #d97706; font-size: 15px; }
+  .run-btn { padding: 16px 0; font-size: 20px; font-weight: 900; border: none; border-radius: 10px; background: #334155; color: #fff; cursor: pointer; }
+  .r4 { background: #2563eb; } .r6 { background: #10b981; color: #052e16; } .rW { background: #dc2626; } .rEX { background: #d97706; font-size: 15px; }
 
-  .summary-mini {
-    background: #0b1120; padding: 10px; border-radius: 8px;
-    display: flex; justify-content: space-between; align-items: center;
-    margin-bottom: 10px; border-left: 4px solid var(--red);
+  /* Overlay Mode */
+  #overlayView { display: none; width: 100vw; height: 100vh; position: relative; background: transparent !important; overflow: hidden; }
+  #overlayView.active { display: block; }
+  .score-bug {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    width: 94%; max-width: 960px; display: flex; border-radius: 10px; overflow: hidden;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.65); border: 2px solid rgba(255,255,255,0.2);
   }
-  .summary-mini .big { font-size: 24px; font-weight: 900; color: #fde047; }
+  .ov-team { background: #c8102e; padding: 8px 14px; min-width: 160px; display: flex; flex-direction: column; justify-content: center; }
+  .ov-team-name { font-size: 17px; font-weight: 900; text-transform: uppercase; }
+  .ov-match-info { font-size: 11px; font-weight: 600; opacity: 0.9; }
+  .ov-score-box { background: #0f172a; padding: 8px 14px; min-width: 120px; text-align: center; border-right: 1px solid #334155; }
+  .ov-runs { font-size: 26px; font-weight: 900; color: #fde047; line-height: 1; }
+  .ov-overs { font-size: 12px; color: #cbd5e1; font-weight: 700; margin-top: 2px; }
+  .ov-players { background: rgba(15,23,42,0.92); flex: 1; padding: 6px 12px; display: flex; flex-direction: column; justify-content: center; gap: 3px; border-right: 1px solid #334155; font-size: 14px; font-weight: 700; }
+  .ov-p-row { display: flex; justify-content: space-between; }
+  .striker { color: #fde047; }
+  .ov-bowler { background: #1e293b; padding: 6px 12px; min-width: 170px; display: flex; flex-direction: column; justify-content: center; }
+  .ov-b-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; color: #93c5fd; }
+  .ov-balls { display: flex; gap: 4px; margin-top: 4px; flex-wrap: wrap; }
+  .ball-dot { min-width: 21px; height: 21px; padding: 0 4px; border-radius: 50%; font-size: 11px; font-weight: 900; display: flex; align-items: center; justify-content: center; background: #334155; }
+  .b4 { background: #2563eb; } .b6 { background: #10b981; } .bW { background: #dc2626; } .bEX { background: #d97706; }
 
-  /* Modal */
-  .modal-bg {
-    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
-    z-index: 10000; align-items: center; justify-content: center; padding: 16px;
-  }
+  .ov-badge { position: fixed; bottom: 96px; left: 50%; transform: translateX(-50%); background: #f59e0b; color: #000; font-weight: 900; font-size: 13px; padding: 4px 14px; border-radius: 20px; display: none; }
+  .ov-badge.show { display: block; }
+  #flashBanner { position: fixed; top: 38%; left: 50%; transform: translate(-50%, -50%) scale(0.8); padding: 14px 36px; border-radius: 12px; font-size: 40px; font-weight: 900; color: #fff; opacity: 0; pointer-events: none; transition: all 0.25s; z-index: 9000; }
+  #flashBanner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+  .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 10000; align-items: center; justify-content: center; padding: 16px; }
   .modal-bg.show { display: flex; }
-  .modal {
-    background: #1e293b; border: 1px solid #475569; border-radius: 12px;
-    padding: 16px; width: 100%; max-width: 400px;
-  }
-  .modal h3 { margin-top: 0; color: var(--gold); }
-  .status-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #ef4444; margin-right: 6px; flex-shrink: 0; }
-  .status-dot.ok { background: #10b981; }
-  .conn-note { font-size: 11px; color: #94a3b8; margin-top: 6px; text-align: center; }
+  .modal { background: #1e293b; border: 1px solid #475569; border-radius: 12px; padding: 16px; width: 100%; max-width: 380px; }
 </style>
 </head>
 <body>
 
-<!-- Mode Bar -->
 <div id="modeBar">
-  <div class="brand"><span id="connDot" class="status-dot"></span>GPL CricCast Pro</div>
-  <div class="mode-btns">
-    <button id="btnCtrlMode" class="active" onclick="switchMode('control')">Scorer (फ़ोन)</button>
-    <button id="btnOvMode" onclick="switchMode('overlay')">Overlay (PRISM)</button>
+  <div class="brand"><span id="connDot" class="dot"></span>GPL CricCast Pro</div>
+  <div>
+    <button id="btnCtrl" class="active" onclick="switchMode('control')">Scorer (फ़ोन)</button>
+    <button id="btnOv" onclick="switchMode('overlay')">Overlay (PRISM)</button>
   </div>
 </div>
 
-<!-- ================= OVERLAY VIEW ================= -->
+<!-- Overlay -->
 <div id="overlayView">
   <div id="flashBanner">FOUR!</div>
-  <div id="ovBadge" class="ov-badge">TARGET: 50 | FREE HIT</div>
-
+  <div id="ovBadge" class="ov-badge"></div>
   <div class="score-bug">
     <div class="ov-team">
       <div class="ov-team-name" id="ovBatTeam">TEAM A</div>
-      <div class="ov-match-info" id="ovMatchInfo">1ST INNINGS • 5 OV</div>
+      <div class="ov-match-info" id="ovMatchInfo">1ST INNINGS</div>
     </div>
     <div class="ov-score-box">
       <div class="ov-runs" id="ovRuns">0-0</div>
       <div class="ov-overs" id="ovOvers">0.0 / 5</div>
     </div>
     <div class="ov-players">
-      <div class="ov-p-row striker">
-        <span id="ovStrName">BATSMAN 1 *</span>
-        <span class="ov-p-stat" id="ovStrStat">0(0)</span>
-      </div>
-      <div class="ov-p-row">
-        <span id="ovNonName">BATSMAN 2</span>
-        <span class="ov-p-stat" id="ovNonStat">0(0)</span>
-      </div>
+      <div class="ov-p-row striker"><span id="ovStrName">Striker *</span><span id="ovStrStat">0(0)</span></div>
+      <div class="ov-p-row"><span id="ovNonName">Non-Striker</span><span id="ovNonStat">0(0)</span></div>
     </div>
     <div class="ov-bowler">
-      <div class="ov-b-top">
-        <span id="ovBowlName">BOWLER</span>
-        <span id="ovBowlStat">0-0 (0.0)</span>
-      </div>
+      <div class="ov-b-top"><span id="ovBowlName">Bowler</span><span id="ovBowlStat">0-0 (0.0)</span></div>
       <div class="ov-balls" id="ovBalls"></div>
     </div>
   </div>
 </div>
 
-<!-- ================= CONTROLLER VIEW ================= -->
+<!-- Controller -->
 <div id="controlView" class="active">
-
-  <!-- Step 1: Fresh Match Setup -->
   <div id="setupCard" class="card">
-    <h3>1. नया मैच सेटअप (Fresh Match)</h3>
-    <div class="row-2">
-      <div><label>टीम A का पूरा नाम</label><input id="inTeamA" placeholder="जैसे: DDU Warriors"></div>
-      <div><label>टीम B का पूरा नाम</label><input id="inTeamB" placeholder="जैसे: Chandauli XI"></div>
+    <h3>1. नया मैच सेटअप</h3>
+    <div class="row2">
+      <div><label>टीम A का नाम</label><input id="inTeamA" value="Team A"></div>
+      <div><label>टीम B का नाम</label><input id="inTeamB" value="Team B"></div>
     </div>
-    <div class="row-2">
-      <div><label>कुल ओवर्स (Overs)</label><input id="inOvers" type="number" value="5" min="1" max="50"></div>
-      <div>
-        <label>टॉस किसने जीता?</label>
-        <select id="inTossWinner">
-          <option value="A">Team A</option>
-          <option value="B">Team B</option>
-        </select>
-      </div>
+    <div class="row2">
+      <div><label>कुल ओवर्स</label><input id="inOvers" type="number" value="5"></div>
+      <div><label>टॉस किसने जीता?</label><select id="inTossW"><option value="A">Team A</option><option value="B">Team B</option></select></div>
     </div>
     <label>पहले क्या चुना?</label>
-    <select id="inTossDecision">
-      <option value="BAT">बैटिंग (BAT)</option>
-      <option value="BOWL">बॉलिंग (BOWL)</option>
-    </select>
-    <div class="row-2">
-      <div><label>स्ट्राइकर बैट्समैन</label><input id="inStriker" placeholder="नाम लिखें"></div>
-      <div><label>नॉन-स्ट्राइकर बैट्समैन</label><input id="inNonStriker" placeholder="नाम लिखें"></div>
+    <select id="inTossD"><option value="BAT">बैटिंग (BAT)</option><option value="BOWL">बॉलिंग (BOWL)</option></select>
+    <div class="row2">
+      <div><label>स्ट्राइकर बैट्समैन</label><input id="inStr" placeholder="नाम"></div>
+      <div><label>नॉन-स्ट्राइकर</label><input id="inNon" placeholder="नाम"></div>
     </div>
     <label>ओपनिंग बॉलर</label>
-    <input id="inBowler" placeholder="बॉलर का नाम लिखें">
-    <button type="button" class="btn btn-green" onclick="startFreshMatch()">मैच शुरू करें (Start Match)</button>
-    <div id="connNote" class="conn-note">Firebase स्थिति: जांच हो रही है...</div>
+    <input id="inBowl" placeholder="बॉलर का नाम">
+    <button type="button" class="btn btn-green" id="startBtn" onclick="startMatch()">मैच शुरू करें (Start Match)</button>
+    <div id="statusMsg" style="font-size:12px;color:#94a3b8;text-align:center;margin-top:8px;">तैयार है (Ready)</div>
   </div>
 
-  <!-- Step 2: Live Scoring Pad -->
   <div id="liveCard" class="card" style="display:none;">
     <div class="summary-mini">
       <div>
-        <div id="ctBatTeam" style="font-weight:900; font-size:15px;">TEAM A</div>
-        <div id="ctSub" style="font-size:12px; color:#94a3b8;">1st Innings • Target: -</div>
+        <div id="ctBatTeam" style="font-weight:900;font-size:15px;">TEAM A</div>
+        <div id="ctSub" style="font-size:12px;color:#94a3b8;">1st Innings</div>
       </div>
       <div style="text-align:right;">
         <div class="big" id="ctScore">0-0</div>
-        <div id="ctOvers" style="font-size:12px; font-weight:700;">0.0 / 5</div>
+        <div id="ctOvers" style="font-size:12px;font-weight:700;">0.0 / 5</div>
       </div>
     </div>
-
-    <div style="font-size:13px; margin-bottom:8px; background:#0f172a; padding:8px; border-radius:8px;">
-      <div id="ctStr" style="color:#fde047; font-weight:800;">* Striker: 0(0)</div>
-      <div id="ctNon" style="color:#cbd5e1;">Non-Striker: 0(0)</div>
-      <div id="ctBowl" style="color:#93c5fd; margin-top:4px; font-weight:700;">Bowler: 0-0 (0.0)</div>
+    <div style="font-size:13px;background:#0f172a;padding:8px;border-radius:8px;margin-bottom:8px;">
+      <div id="ctStr" style="color:#fde047;font-weight:800;"></div>
+      <div id="ctNon" style="color:#cbd5e1;"></div>
+      <div id="ctBowl" style="color:#93c5fd;margin-top:4px;font-weight:700;"></div>
     </div>
-
-    <div id="ctFreeHit" style="display:none; background:#f59e0b; color:#000; text-align:center; padding:4px; border-radius:6px; font-weight:900; font-size:13px; margin-bottom:6px;">
-      🔥 FREE HIT ACTIVE!
-    </div>
-
-    <!-- Main Runs -->
+    <div id="ctFreeHit" style="display:none;background:#f59e0b;color:#000;text-align:center;padding:4px;border-radius:6px;font-weight:900;font-size:13px;margin-bottom:6px;">FREE HIT!</div>
     <div class="run-grid">
-      <button type="button" class="run-btn" onclick="scoreRun(0)">0</button>
-      <button type="button" class="run-btn" onclick="scoreRun(1)">1</button>
-      <button type="button" class="run-btn" onclick="scoreRun(2)">2</button>
-      <button type="button" class="run-btn" onclick="scoreRun(3)">3</button>
-      <button type="button" class="run-btn r4" onclick="scoreRun(4)">4</button>
-      <button type="button" class="run-btn r6" onclick="scoreRun(6)">6</button>
-      <button type="button" class="run-btn rW" onclick="openWicketModal()">OUT</button>
-      <button type="button" class="run-btn" style="background:#475569; font-size:14px;" onclick="swapStrike()">⇄ Strike</button>
+      <button class="run-btn" onclick="scoreRun(0)">0</button>
+      <button class="run-btn" onclick="scoreRun(1)">1</button>
+      <button class="run-btn" onclick="scoreRun(2)">2</button>
+      <button class="run-btn" onclick="scoreRun(3)">3</button>
+      <button class="run-btn r4" onclick="scoreRun(4)">4</button>
+      <button class="run-btn r6" onclick="scoreRun(6)">6</button>
+      <button class="run-btn rW" onclick="openModal('wicketModal')">OUT</button>
+      <button class="run-btn" style="font-size:13px;" onclick="swapStrike()">⇄ Strike</button>
     </div>
-
-    <!-- Extras -->
-    <div class="run-grid" style="margin-top:8px;">
-      <button type="button" class="run-btn rEX" onclick="scoreExtra('WD')">WD</button>
-      <button type="button" class="run-btn rEX" onclick="scoreExtra('NB')">NB</button>
-      <button type="button" class="run-btn rEX" onclick="scoreExtra('LB')">LB</button>
-      <button type="button" class="run-btn rEX" onclick="scoreExtra('B')">B</button>
+    <div class="run-grid">
+      <button class="run-btn rEX" onclick="scoreExtra('WD')">WD</button>
+      <button class="run-btn rEX" onclick="scoreExtra('NB')">NB</button>
+      <button class="run-btn rEX" onclick="scoreExtra('LB')">LB</button>
+      <button class="run-btn rEX" onclick="scoreExtra('B')">B</button>
     </div>
-
-    <div class="row-2" style="margin-top:10px;">
-      <button type="button" class="btn btn-gray" onclick="undoLast()">↩ Undo (पिछली बॉल)</button>
-      <button type="button" class="btn btn-gold" onclick="openBowlerModal()">नया बॉलर बदलें</button>
+    <div class="row2" style="margin-top:8px;">
+      <button class="btn btn-gray" onclick="undoLast()">↩ Undo</button>
+      <button class="btn btn-gold" onclick="openModal('bowlerModal')">नया बॉलर</button>
     </div>
-    <button type="button" class="btn btn-red" style="margin-top:8px;" onclick="resetAll()">⚠ नया मैच / रीसेट</button>
-  </div>
-
-</div>
-
-<!-- Wicket Modal -->
-<div id="wicketModal" class="modal-bg">
-  <div class="modal">
-    <h3>विकेट (OUT)</h3>
-    <label>आउट का तरीका (Dismissal Type)</label>
-    <select id="wkType">
-      <option value="Bowled">Bowled</option>
-      <option value="Caught">Caught</option>
-      <option value="LBW">LBW</option>
-      <option value="Run Out">Run Out</option>
-      <option value="Stumped">Stumped</option>
-    </select>
-    <label>नया बैट्समैन कौन आया?</label>
-    <input id="wkNewBat" placeholder="नए बैट्समैन का नाम">
-    <div class="row-2">
-      <button type="button" class="btn btn-gray" onclick="closeModal('wicketModal')">कैंसिल</button>
-      <button type="button" class="btn btn-red" onclick="confirmWicket()">OUT कन्फ़र्म करें</button>
-    </div>
+    <button class="btn btn-red" onclick="resetMatch()">नया मैच / रीसेट</button>
   </div>
 </div>
 
-<!-- New Bowler Modal -->
-<div id="bowlerModal" class="modal-bg">
-  <div class="modal">
-    <h3>ओवर पूरा! नया बॉलर चुनें</h3>
-    <label>अगले ओवर का बॉलर</label>
-    <input id="newBowlerName" placeholder="बॉलर का नाम लिखें">
-    <button type="button" class="btn btn-green" onclick="confirmNewBowler()">बॉलर सेट करें</button>
-  </div>
-</div>
+<!-- Modals -->
+<div id="wicketModal" class="modal-bg"><div class="modal">
+  <h3>विकेट (OUT)</h3>
+  <label>आउट का तरीका</label>
+  <select id="wkType"><option>Bowled</option><option>Caught</option><option>LBW</option><option>Run Out</option><option>Stumped</option></select>
+  <label>नया बैट्समैन</label><input id="wkNew" placeholder="नाम">
+  <div class="row2"><button class="btn btn-gray" onclick="closeModal('wicketModal')">कैंसिल</button><button class="btn btn-red" onclick="confirmWicket()">OUT</button></div>
+</div></div>
 
-<!-- 2nd Innings Modal -->
-<div id="inningsModal" class="modal-bg">
-  <div class="modal">
-    <h3>पहली पारी समाप्त! (2nd Innings)</h3>
-    <p id="innTargetText" style="font-size:14px; color:#fde047; font-weight:700;"></p>
-    <label>नया स्ट्राइकर बैट्समैन</label>
-    <input id="innStr" placeholder="नाम">
-    <label>नया नॉन-स्ट्राइकर बैट्समैन</label>
-    <input id="innNon" placeholder="नाम">
-    <label>नया ओपनिंग बॉलर</label>
-    <input id="innBowl" placeholder="नाम">
-    <button type="button" class="btn btn-green" onclick="startSecondInnings()">दूसरी पारी शुरू करें</button>
-  </div>
-</div>
+<div id="bowlerModal" class="modal-bg"><div class="modal">
+  <h3>नया बॉलर</h3>
+  <label>बॉलर का नाम</label><input id="newBowlName" placeholder="नाम">
+  <button class="btn btn-green" onclick="confirmBowler()">सेट करें</button>
+</div></div>
 
-<!-- Firebase SDK (Compat v9) -->
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<div id="inningsModal" class="modal-bg"><div class="modal">
+  <h3>दूसरी पारी शुरू करें</h3>
+  <p id="innText" style="color:#fde047;font-size:14px;font-weight:700;"></p>
+  <label>नया स्ट्राइकर</label><input id="innStr" placeholder="नाम">
+  <label>नया नॉन-स्ट्राइकर</label><input id="innNon" placeholder="नाम">
+  <label>नया बॉलर</label><input id="innBowl" placeholder="नाम">
+  <button class="btn btn-green" onclick="start2nd()">शुरू करें</button>
+</div></div>
 
 <script>
-// === Firebase Configuration (gpl-criccast) ===
-const firebaseConfig = {
-  databaseURL: "https://gpl-criccast-default-rtdb.asia-southeast1.firebasedatabase.app/"
-};
+// कोर लॉजिक पहले लोड होगा - ताकि बटन कभी न अटके
+var state = null;
+var hist = [];
+var matchRef = null;
+var lastBannerId = 0;
 
-let db = null;
-let matchRef = null;
-let firebaseReady = false;
-let state = null;
-let historyStack = [];
-
-try {
-  firebase.initializeApp(firebaseConfig);
-  db = firebase.database();
-  matchRef = db.ref("gpl_live_match");
-  firebaseReady = true;
-
-  // Connection indicator
-  db.ref(".info/connected").on("value", snap => {
-    const dot = document.getElementById("connDot");
-    const note = document.getElementById("connNote");
-    if (snap.val() === true) {
-      dot.classList.add("ok");
-      if (note) note.innerText = "Firebase स्थिति: जुड़ा हुआ है (Online)";
-    } else {
-      dot.classList.remove("ok");
-      if (note) note.innerText = "Firebase स्थिति: कनेक्ट नहीं (लोकल मोड चालू है)";
-    }
-  });
-
-  // Listen to live Firebase updates
-  matchRef.on("value", snap => {
-    const data = snap.val();
-    if (!data) {
-      if (!state) {
-        document.getElementById("setupCard").style.display = "block";
-        document.getElementById("liveCard").style.display = "none";
-      }
-      return;
-    }
-    state = data;
-    try { localStorage.setItem("gpl_criccast_state", JSON.stringify(state)); } catch(e){}
-    renderOverlay(state);
-    renderController(state);
-  });
-} catch (err) {
-  console.error("Firebase Init Error:", err);
-  const note = document.getElementById("connNote");
-  if (note) note.innerText = "Firebase लोड नहीं हुआ (लोकल मोड चालू है)";
+if (window.location.search.indexOf('mode=overlay') !== -1) {
+  switchMode('overlay');
+  document.getElementById('modeBar').style.display = 'none';
 }
 
-// Check URL param (?mode=overlay) for PRISM Live Studio
-const params = new URLSearchParams(window.location.search);
-if (params.get("mode") === "overlay") {
-  switchMode("overlay");
-  document.getElementById("modeBar").style.display = "none";
+function switchMode(m) {
+  document.getElementById('controlView').className = (m === 'control') ? 'active' : '';
+  document.getElementById('overlayView').className = (m === 'overlay') ? 'active' : '';
+  document.getElementById('btnCtrl').className = (m === 'control') ? 'active' : '';
+  document.getElementById('btnOv').className = (m === 'overlay') ? 'active' : '';
 }
 
-// Load saved local state on startup if available
-try {
-  const saved = localStorage.getItem("gpl_criccast_state");
-  if (saved && !state) {
-    state = JSON.parse(saved);
-    renderOverlay(state);
-    renderController(state);
-  }
-} catch(e){}
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+function fmtOv(b) { return Math.floor(b / 6) + '.' + (b % 6); }
 
-function switchMode(mode) {
-  document.getElementById("controlView").classList.toggle("active", mode === "control");
-  document.getElementById("overlayView").classList.toggle("active", mode === "overlay");
-  document.getElementById("btnCtrlMode").classList.toggle("active", mode === "control");
-  document.getElementById("btnOvMode").classList.toggle("active", mode === "overlay");
-}
-
-function saveState() {
+function saveAll() {
   if (!state) return;
-  // 1. Update UI immediately so touch never freezes
-  renderOverlay(state);
-  renderController(state);
-  // 2. Save locally as backup
-  try { localStorage.setItem("gpl_criccast_state", JSON.stringify(state)); } catch(e){}
-  // 3. Sync to Firebase
-  if (firebaseReady && matchRef) {
-    matchRef.set(state).catch(err => {
-      console.error("Firebase Save Error:", err);
-    });
-  }
+  renderAll(state);
+  try { localStorage.setItem('gpl_state', JSON.stringify(state)); } catch(e){}
+  if (matchRef) { try { matchRef.set(state); } catch(e){} }
 }
 
-function pushHistory() {
-  if (!state) return;
-  historyStack.push(JSON.parse(JSON.stringify(state)));
-  if (historyStack.length > 20) historyStack.shift();
+function pushHist() {
+  if (state) { hist.push(JSON.parse(JSON.stringify(state))); if (hist.length > 15) hist.shift(); }
 }
 
 function undoLast() {
-  if (historyStack.length === 0) return alert("Undo के लिए कोई पिछली बॉल नहीं है।");
-  state = historyStack.pop();
-  saveState();
+  if (!hist.length) return alert('कोई पिछली बॉल नहीं है');
+  state = hist.pop();
+  saveAll();
 }
 
-function startFreshMatch() {
-  const tA = document.getElementById("inTeamA").value.trim() || "TEAM A";
-  const tB = document.getElementById("inTeamB").value.trim() || "TEAM B";
-  const ov = parseInt(document.getElementById("inOvers").value) || 5;
-  const tossW = document.getElementById("inTossWinner").value;
-  const tossD = document.getElementById("inTossDecision").value;
-  const str = document.getElementById("inStriker").value.trim() || "Striker";
-  const non = document.getElementById("inNonStriker").value.trim() || "Non-Striker";
-  const bwl = document.getElementById("inBowler").value.trim() || "Bowler";
-
-  let batTeam = ((tossW === "A" && tossD === "BAT") || (tossW === "B" && tossD === "BOWL")) ? tA : tB;
-  let bowlTeam = batTeam === tA ? tB : tA;
-
+function startMatch() {
+  var tA = document.getElementById('inTeamA').value.trim() || 'TEAM A';
+  var tB = document.getElementById('inTeamB').value.trim() || 'TEAM B';
+  var ov = parseInt(document.getElementById('inOvers').value, 10) || 5;
+  var tw = document.getElementById('inTossW').value;
+  var td = document.getElementById('inTossD').value;
+  var bat = ((tw === 'A' && td === 'BAT') || (tw === 'B' && td === 'BOWL')) ? tA : tB;
+  var bowl = (bat === tA) ? tB : tA;
   state = {
-    started: true,
-    teamA: tA, teamB: tB,
-    batTeam, bowlTeam,
-    totalOvers: ov,
-    innings: 1,
-    target: 0,
-    runs: 0, wickets: 0, balls: 0,
-    freeHit: false,
-    overBalls: [],
-    striker: { name: str, runs: 0, balls: 0 },
-    nonStriker: { name: non, runs: 0, balls: 0 },
-    bowler: { name: bwl, runs: 0, wickets: 0, balls: 0 },
-    banner: { text: "", color: "#2563eb", id: 0 }
+    batTeam: bat, bowlTeam: bowl, totalOvers: ov, innings: 1, target: 0,
+    runs: 0, wickets: 0, balls: 0, freeHit: false, overBalls: [],
+    striker: { name: document.getElementById('inStr').value.trim() || 'Striker', runs: 0, balls: 0 },
+    nonStriker: { name: document.getElementById('inNon').value.trim() || 'Non-Striker', runs: 0, balls: 0 },
+    bowler: { name: document.getElementById('inBowl').value.trim() || 'Bowler', runs: 0, wickets: 0, balls: 0 },
+    banner: { text: '', color: '#2563eb', id: 0 }
   };
-  historyStack = [];
-  saveState();
+  hist = [];
+  saveAll();
 }
 
-function formatOvers(b
+function swapData() { var t = state.striker; state.striker = state.nonStriker; state.nonStriker = t; }
+function swapStrike() { if (!state) return; swapData(); saveAll(); }
+
+function scoreRun(r) {
+  if (!state) return;
+  pushHist();
+  state.runs += r; state.striker.runs += r; state.striker.balls++;
+  state.bowler.runs += r; state.bowler.balls++; state.balls++;
+  state.freeHit = false;
+  state.overBalls.push(String(r));
+  if (r === 4) state.banner = { text: 'FOUR! 4', color: '#2563eb', id: Date.now() };
+  if (r === 6) state.banner = { text: 'SIX! 6', color: '#10b981', id: Date.now() };
+  if (r % 2 === 1) swapData();
+  checkEnd();
+  saveAll();
+}
+
+function scoreExtra(t) {
+  if (!state) return;
+  pushHist();
+  if (t === 'WD') { state.runs++; state.bowler.runs++; state.overBalls.push('WD'); }
+  else if (t === 'NB') { state.runs++; state.bowler.runs++; state.freeHit = true; state.overBalls.push('NB'); state.banner = { text: 'NO BALL • FREE HIT', color: '#d97706', id: Date.now() }; }
+  else { state.runs++; state.striker.balls++; state.bowler.balls++; state.balls++; state.freeHit = false; state.overBalls.push(t); swapData(); checkEnd(); }
+  saveAll();
+}
+
+function confirmWicket() {
+  var typ = document.getElementById('wkType').value;
+  var nb = document.getElementById('wkNew').value.trim() || 'New Batsman';
+  closeModal('wicketModal');
+  pushHist();
+  state.wickets++; state.balls++; state.bowler.balls++;
+  if (typ !== 'Run Out') state.bowler.wickets++;
+  state.overBalls.push('W'); state.freeHit = false;
+  state.striker = { name: nb, runs: 0, balls: 0 };
+  state.banner = { text: 'WICKET! ' + typ.toUpperCase(), color: '#dc2626', id: Date.now() };
+  checkEnd();
+  saveAll();
+}
+
+function checkEnd() {
+  if (state.innings === 2 && state.runs >= state.target) {
+    state.banner = { text: state.batTeam + ' WON!', color: '#10b981', id: Date.now() }; return;
+  }
+  if (state.balls >= state.totalOvers * 6 || state.wickets >= 10) {
+    if (state.innings === 1) {
+      document.getElementById('innText').innerText = state.bowlTeam + ' को जीतने के लिए ' + (state.runs + 1) + ' रन चाहिए।';
+      openModal('inningsModal');
+    } else { state.banner = { text: 'MATCH FINISHED', color: '#f59e0b', id: Date.now() }; }
+    return;
+  }
+  if (state.balls > 0 && state.balls % 6 === 0) { swapData(); openModal('bowlerModal'); }
+}
+
+function start2nd() {
+  closeModal('inningsModal');
+  var pb = state.batTeam;
+  state.target = state.runs + 1; state.batTeam = state.bowlTeam; state.bowlTeam = pb;
+  state.innings = 2; state.runs = 0; state.wickets = 0; state.balls = 0; state.overBalls = []; state.freeHit = false;
+  state.striker = { name: document.getElementById('innStr').value.trim() || 'Striker', runs: 0, balls: 0 };
+  state.nonStriker = { name: document.getElementById('innNon').value.trim() || 'Non-Striker', runs: 0, balls: 0 };
+  state.bowler = { name: document.getElementById('innBowl').value.trim() || 'Bowler', runs: 0, wickets: 0, balls: 0 };
+  state.banner = { text: '2ND INNINGS • TARGET ' + state.target, color: '#f59e0b', id: Date.now() };
+  saveAll();
+}
+
+function confirmBowler() {
+  var nm = document.getElementById('newBowlName').value.trim() || 'Bowler';
+  closeModal('bowlerModal');
+  state.bowler = { name: nm, runs: 0, wickets: 0, balls: 0 }; state.overBalls = [];
+  saveAll();
+}
+
+function resetMatch() {
+  if (confirm('पूरा स्कोर रीसेट करें?')) {
+    state = null; hist = [];
+    try { localStorage.removeItem('gpl_state'); } catch(e){}
+    if (matchRef) { try { matchRef.remove(); } catch(e){} }
+    document.getElementById('setupCard').style.display = 'block';
+    document.getElementById('liveCard').style.display = 'none';
+  }
+}
+
+function renderAll(s) {
+  document.getElementById('setupCard').style.display = 'none';
+  document.getElementById('liveCard').style.display = 'block';
+  document.getElementById('ctBatTeam').innerText = s.batTeam;
+  document.getElementById('ctSub').innerText = s.innings === 1 ? '1st Innings' : '2nd Innings • Target: ' + s.target;
+  document.getElementById('ctScore').innerText = s.runs + '-' + s.wickets;
+  document.getElementById('ctOvers').innerText = fmtOv(s.balls) + ' / ' + s.totalOvers;
+  document.getElementById('ctStr').innerText = '* ' + s.striker.name + ': ' + s.striker.runs + '(' + s.striker.balls + ')';
+  document.getElementById('ctNon').innerText = s.nonStriker.name + ': ' + s.nonStriker.runs + '(' + s.nonStriker.balls + ')';
+  document.getElementById('ctBowl').innerText = s.bowler.name + ': ' + s.bowler.wickets + '-' + s.bowler.runs + ' (' + fmtOv(s.bowler.balls) + ')';
+  document.getElementById('ctFreeHit').style.display = s.freeHit ? 'block' : 'none';
+
+  document.getElementById('ovBatTeam').innerText = s.batTeam;
+  document.getElementById('ovMatchInfo').innerText = (s.innings === 1 ? '1ST INNINGS' : '2ND INNINGS') + ' • ' + s.totalOvers + ' OV';
+  document.getElementById('ovRuns').innerText = s.runs + '-' + s.wickets;
+  document.getElementById('ovOvers').innerText = fmtOv(s.balls) + ' / ' + s.totalOvers;
+  document.getElementById('ovStrName').innerText = s.striker.name + ' *';
+  document.getElementById('ovStrStat').innerText = s.striker.runs + '(' + s.striker.balls + ')';
+  document.getElementById('ovNonName').innerText = s.nonStriker.name;
+  document.getElementById('ovNonStat').innerText = s.nonStriker.runs + '(' + s.nonStriker.balls + ')';
+  document.getElementById('ovBowlName').innerText = s.bowler.name;
+  document.getElementById('ovBowlStat').innerText = s.bowler.wickets + '-' + s.bowler.runs + ' (' + fmtOv(s.bowler.balls) + ')';
+
+  var bel = document.getElementById('ovBalls'); bel.innerHTML = '';
+  (s.overBalls || []).forEach(function(b) {
+    var d = document.createElement('div');
+    d.className = 'ball-dot' + (b==='4'?' b4':b==='6'?' b6':b==='W'?' bW':(b==='WD'||b==='NB'||b==='LB'||b==='B')?' bEX':'');
+    d.innerText = b; bel.appendChild(d);
+  });
+
+  var bg = document.getElementById('ovBadge');
+  if (s.freeHit) { bg.innerText = 'FREE HIT'; bg.classList.add('show'); }
+  else if (s.innings === 2 && s.target > 0) {
+    bg.innerText = 'TARGET: ' + s.target + ' • NEED ' + Math.max(0, s.target - s.runs); bg.classList.add('show');
+  } else bg.classList.remove('show');
+
+  if (s.banner && s.banner.id && s.banner.id !== lastBannerId) {
+    lastBannerId = s.banner.id;
+    var fb = document.getElementById('flashBanner');
+    fb.innerText = s.banner.text; fb.style.background = s.banner.color; fb.classList.add('show');
+    setTimeout(function(){ fb.classList.remove('show'); }, 2400);
+  }
+}
+
+try {
+  var saved = localStorage.getItem('gpl_state');
+  if (saved) { state = JSON.parse(saved); renderAll(state); }
+} catch(e){}
+</script>
+
+<!-- Firebase अलग से बाद में लोड होगा ताकि कोर बटन कभी ब्लॉक न हो -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script>
+try {
+  firebase.initializeApp({ databaseURL: "https://gpl-criccast-default-rtdb.asia-southeast1.firebasedatabase.app/" });
+  var fdb = firebase.database();
+  matchRef = fdb.ref("gpl_live_match");
+  fdb.ref(".info/connected").on("value", function(snap) {
+    var dot = document.getElementById("connDot");
+    var msg = document.getElementById("statusMsg");
+    if (snap.val() === true) {
+      dot.classList.add("ok");
+      if (msg) msg.innerText = "Firebase ऑनलाइन जुड़ गया है";
+    } else {
+      dot.classList.remove("ok");
+      if (msg) msg.innerText = "ऑफ़लाइन / लोकल मोड तैयार है";
+    }
+  });
+  matchRef.on("value", function(snap) {
+    var d = snap.val();
+    if (d) { state = d; renderAll(state); }
+  });
+} catch(e) {}
+</script>
+</body>
+</html>
